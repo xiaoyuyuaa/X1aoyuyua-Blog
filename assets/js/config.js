@@ -64,6 +64,14 @@ window.SITE = {
      slug 决定正文文件：posts/<slug>.md
      首页显示前 3 篇，「更多」页显示全部。 */
   posts: [
+    {
+      slug:'unlucky-things',
+      date:'2026.12.12',
+      minutes:1,
+      tags:{ zh: '记录', en: 'Record'},
+      title: { zh: '有点不幸运的一周。。。', en: 'A Unlucky Week...'},
+      excerpt: {zh: '过完这一周手感得从侏罗纪手感开始找起', en: 'Quite unlucky...'}
+    }
     /* 加文章：先在 posts/ 里放一个 <slug>.md，再在下面照抄一条并改字段。
        首页显示前 3 篇，「更多」页显示全部；数组顺序就是显示顺序（新的放前面）。
     {
