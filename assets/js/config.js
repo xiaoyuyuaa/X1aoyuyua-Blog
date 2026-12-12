@@ -126,6 +126,8 @@ window.SITE = {
       en: 'Nothing here yet. Write a .md file and register it in config.js, and it will show up here.'
     },
     emptyTitle:    { zh: '暂无文章', en: 'No posts yet' },
+    fallbackZh:    { zh: '这篇文章还没有英文版，以下是中文原文。', en: 'No English version yet — showing the Chinese text.' },
+    fallbackEn:    { zh: '这篇文章还没有中文版，以下是英文原文。', en: 'No Chinese version yet — showing the English text.' },
 
     /* ---- 文章页 ---- */
     backArchive:   { zh: '全部文章', en: 'All writing' },

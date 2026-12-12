@@ -239,6 +239,31 @@
     document.title = pick(u.notFound) + ' · ' + pick(SITE.brand);
   }
 
+  var loadSeq = 0;
+
+  /* 优先读 <slug>.<lang>.md，再退回 <slug>.md，最后退回另一语言 */
+  function postSources() {
+    var slug = encodeURIComponent(post.slug);
+    var other = lang === 'zh' ? 'en' : 'zh';
+    return [
+      'posts/' + slug + '.' + lang + '.md',
+      'posts/' + slug + '.md',
+      'posts/' + slug + '.' + other + '.md'
+    ];
+  }
+
+  function fetchFirst(urls, i) {
+    if (i >= urls.length) return Promise.reject(new Error('no source'));
+    return fetch(urls[i], { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text().then(function (text) {
+          return { text: text, url: urls[i] };
+        });
+      })
+      .catch(function () { return fetchFirst(urls, i + 1); });
+  }
+
   function loadPost() {
     if (!post) return;
 
@@ -249,22 +274,23 @@
       return;
     }
 
-    fetch('posts/' + encodeURIComponent(post.slug) + '.md', { cache: 'no-store' })
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.text();
-      })
-      .then(function (md) {
-        postBody = md;
-        renderBody();
+    var seq = ++loadSeq;
+    postState = 'loading';
+
+    fetchFirst(postSources(), 0)
+      .then(function (res) {
+        if (seq !== loadSeq) return;
+        postBody = res.text;
+        renderBody(res.url);
       })
       .catch(function () {
+        if (seq !== loadSeq) return;
         loadFileFlag = false;
         showLoadError();
       });
   }
 
-  function renderBody() {
+  function renderBody(sourceUrl) {
     var prose = $('#prose');
     if (!prose) return;
 
@@ -275,6 +301,16 @@
 
     var nav = $('#articleNav');
     if (nav) nav.hidden = false;
+
+    /* 拿到的不是当前语言的版本时，顶部给一行提示 */
+    var note = $('#postNote');
+    if (note) {
+      var u = SITE.ui || {};
+      var other = lang === 'zh' ? 'en' : 'zh';
+      var isOther = new RegExp('\\.' + other + '\\.md$').test(String(sourceUrl || ''));
+      note.hidden = !isOther;
+      if (isOther) note.textContent = pick(lang === 'zh' ? u.fallbackEn : u.fallbackZh);
+    }
 
     postState = 'ok';
 
@@ -363,6 +399,7 @@
     if (page === 'post') {
       renderPostChrome();
       if (postState === 'error') showLoadError();
+      if (booted && post) loadPost();
     }
 
     if (persist) storeSet(LANG_KEY, lang);
@@ -410,18 +447,20 @@
   }
 
   /* ------------------------------ 启动 ------------------------------ */
+  var booted = false;
+
   function boot() {
     applyMobileClass();
 
     var initial = (params && params.get('lang')) || storeGet(LANG_KEY) || 'zh';
 
-    if (page === 'post') {
-      post = findPost();
-      loadPost();
-    }
+    if (page === 'post') post = findPost();
 
     setLang(initial, false);
     bindEvents();
+
+    if (page === 'post' && post) loadPost();
+    booted = true;
 
     if (postState === 'idle' && post) {
       var status = $('#articleStatus');
