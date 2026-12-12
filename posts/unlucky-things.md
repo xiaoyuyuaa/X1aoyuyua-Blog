@@ -10,6 +10,6 @@
 
 然后发现我买的头戴式耳机，在6月份（大概）就耳机转轴断裂过一次了，刚刚又断裂了一次。。。
 
-<img src="a.jpg" width=100> <img src="b.jpg" width=300>
+<img src="a.webp" width=100> <img src="b.webp" width=300>
 
 好像并不是很幸运的一个周末😭
