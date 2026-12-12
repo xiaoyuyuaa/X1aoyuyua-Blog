@@ -1,13 +1,7 @@
-# Xiaoyuyua's Blog · 暗黑星空个人博客
+# Xiaoyuyua's Blog · 星空主题个人博客
 
 纯静态的个人博客：Canvas 星空 + 流星、宋体居中大标题、整屏翻页、中英切换、Markdown 文章、两列文章总目。
-无框架、无构建、无依赖。
-
-| 首页 | 全部文章 |
-| --- | --- |
-| ![中文首屏](preview/home-zh.png) | ![全部文章](preview/archive.png) |
-
-![文章页](preview/article.png)
+无框架、无构建、无依赖。全部基于Deepseek V4.1 Flash编写
 
 ---
 
@@ -118,13 +112,6 @@ posts: [
 | `title` | 卡片和文章页的标题 |
 | `excerpt` | 「更多文章」列表里的简介，建议 1–2 句 |
 
-### 第 3 步：发布
-
-```bash
-python tools/deploy.py
-```
-
-脚本会自动把资源版本号（`?v=`）更新成当前时间，所以你不用手动改缓存；`.md` 现在是 `no-cache`，改完刷新就能看到。
 
 ### 显示规则
 
