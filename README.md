@@ -203,21 +203,6 @@ posts: [
 
 服务器：Nginx 静态站点，目录 `/var/www/blog`；HTTP 会自动跳转到 HTTPS。`http://154.219.117.60/` 也能打开（只走 HTTP）。
 
-改完内容后更新线上：
-
-```bash
-python tools/deploy.py
-# 密码从环境变量 BLOG_SSH_PASS 读取，没设置会提示输入
-```
-
-也可以部署到别处：
-
-- **GitHub Pages**：推到仓库，Settings → Pages 选分支根目录；
-- **Vercel / Netlify / Cloudflare Pages**：拖文件夹即可，无需构建命令；
-- **自己的服务器**：把 `index.html`、`posts.html`、`post.html`、`assets/`、`posts/` 丢进站点目录。
-
-线上通过 HTTP 提供，`.md` 能正常读取，不需要 `start-server.cmd`。
-
 ---
 
 ## 十一、已知限制
