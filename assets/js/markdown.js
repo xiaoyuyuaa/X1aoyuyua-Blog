@@ -34,9 +34,41 @@
     return out;
   }
 
+  /* 图片地址：相对路径按文章目录 posts/ 解析 */
+  function assetSrc(src) {
+    var v = String(src || '').trim();
+    if (!v) return '';
+    if (/^(?:https?:)?\/\//i.test(v)) return v;
+    if (/^data:/i.test(v) || v.charAt(0) === '/') return v;
+    v = v.replace(/^\.\//, '');
+    if (/^posts\//.test(v) || /^\.\.\//.test(v)) return v;
+    return 'posts/' + v;
+  }
+
+  function getAttr(attrs, name) {
+    var m = String(attrs).match(new RegExp(name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i'));
+    if (!m) return '';
+    if (m[1] !== undefined) return m[1];
+    if (m[2] !== undefined) return m[2];
+    return m[3] || '';
+  }
+
+  /* 只还原 <img>，并且只保留 src / alt / width / height */
+  function rawImg(attrs) {
+    var src = assetSrc(getAttr(attrs, 'src'));
+    if (!src) return '';
+    var out = '<img src="' + esc(src) + '" alt="' + esc(getAttr(attrs, 'alt')) + '"';
+    var w = getAttr(attrs, 'width').replace(/[^0-9]/g, '');
+    var h = getAttr(attrs, 'height').replace(/[^0-9]/g, '');
+    if (w) out += ' width="' + w + '"';
+    if (h) out += ' height="' + h + '"';
+    return out + ' loading="lazy" />';
+  }
+
   function inline(text) {
     var s = String(text);
     var codes = [];
+    var raws = [];
 
     /* 先抽出行内代码，免得里面的 * 被当成强调 */
     s = s.replace(/`([^`]+)`/g, function (_, code) {
@@ -44,11 +76,17 @@
       return '\u0000' + (codes.length - 1) + '\u0000';
     });
 
+    /* 原生 <img> 也先挖出来，转义之后再按白名单还原 */
+    s = s.replace(/<img\s+([^>]*?)\/?>/gi, function (_, attrs) {
+      raws.push(attrs);
+      return '\u0001' + (raws.length - 1) + '\u0001';
+    });
+
     s = esc(s);
 
-    /* 图片 */
+    /* 图片（Markdown 语法，相对路径同样按 posts/ 解析） */
     s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt, src) {
-      return '<img src="' + src + '" alt="' + alt + '" loading="lazy" />';
+      return '<img src="' + assetSrc(src) + '" alt="' + alt + '" loading="lazy" />';
     });
 
     /* 链接 */
@@ -63,6 +101,11 @@
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
     s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+
+    /* 放回原生 <img> */
+    s = s.replace(/\u0001(\d+)\u0001/g, function (_, n) {
+      return rawImg(raws[Number(n)] || '');
+    });
 
     /* 放回行内代码 */
     s = s.replace(/\u0000(\d+)\u0000/g, function (_, n) {

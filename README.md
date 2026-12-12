@@ -81,7 +81,14 @@ python -m http.server 8080
 posts/my-first-night.md
 ```
 
-正文直接写 Markdown：标题（`##`/`###`）、加粗、斜体、行内代码、代码块、引用、列表、图片、链接、分割线。
+正文直接写 Markdown：标题（`##`/`###`）、加粗、斜体、删除线、行内代码、代码块、引用、列表、图片、链接、分割线。
+
+图片两种写法都行，相对路径会按 `posts/` 解析（图片文件和 `.md` 放同一目录即可）：
+
+```md
+![耳机](a.jpg)
+<img src="b.jpg" width="300">
+```
 不支持表格和嵌套列表。文件第一行不用写标题——标题在 `config.js` 里配。
 
 ### 第 2 步：在 `config.js` 里登记
@@ -202,6 +209,20 @@ posts: [
 **当前线上地址：<https://ourcraft.xyz/>**（`www.ourcraft.xyz` 同样可用，Let's Encrypt 证书自动续期）
 
 服务器：Nginx 静态站点，目录 `/var/www/blog`；HTTP 会自动跳转到 HTTPS。`http://154.219.117.60/` 也能打开（只走 HTTP）。
+
+### 自动部署
+
+推送到 GitHub 的 `main` 分支即可，服务器上的 `blog-pull.timer` 每分钟拉取一次，最多 60 秒后线上生效：
+
+```bash
+git add -A
+git commit -m "更新"
+git push
+```
+
+- 静态资源的 `?v=` 会自动写成当前提交的短哈希，不用手动清缓存；
+- 服务器上的手动改动会被下一次拉取覆盖，**以 GitHub 为准**；
+- 查看状态 / 立即拉取（在服务器上）：`journalctl -u blog-pull -n 20`、`systemctl start blog-pull`。
 
 ---
 

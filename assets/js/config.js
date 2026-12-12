@@ -68,7 +68,7 @@ window.SITE = {
       slug:'unlucky-things',
       date:'2026.12.12',
       minutes:1,
-      tags:{ zh: '记录', en: 'Record'},
+      tag: { zh: '记录', en: 'Record'},
       title: { zh: '有点不幸运的一周。。。', en: 'A Unlucky Week...'},
       excerpt: {zh: '过完这一周手感得从侏罗纪手感开始找起', en: 'Quite unlucky...'}
     }
